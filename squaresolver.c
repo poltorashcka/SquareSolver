@@ -1,49 +1,94 @@
 #include <stdio.h>
 #include <math.h>
 
-int main(void)
-{
+//Function prototypes
+int Solver(double a, double b, double c, double *x1_pt, double *x2_ptr, int *numroots_pt);
+int LinearSolver(double b, double c, double *x1_pt, double *x2_pt, int *numroots_pt);
+int SquareSolver(double a, double b, double c, double *x1_pt, double *x2_pt, int *numroots_pt);
+int PrintRoots(double x1, double x2, int numroots_pt);
 
-    float a = 0, b = 0, c = 0, D = 0, x_only = 0, x1 = 0, x2 = 0;
 
-    //input print section
+int main(void) {
+
+    double a, b, c, x1, x2 = 0;
+    int numroots = 0;
+
+    //input section
     printf("Welcome to SquareSolver!\n");
     printf("Enter coefficient a: ");
-    scanf("%f", &a);
+    scanf("%lf", &a);
     printf("Enter coefficient b: ");
-    scanf("%f", &b);
+    scanf("%lf", &b);
     printf("Enter coefficient c: ");
-    scanf("%f", &c);
+    scanf("%lf", &c);
 
-    //discriminant
-    D = b * b - 4 * a * c;
+    Solver(a, b, c, &x1, &x2, &numroots);     //calling Solver
+    PrintRoots(x1, x2, numroots);             //calling PrintRoots
+
+    return 0;
+
+}
 
 
-    //calculation and output print
+
+
+//SOLVER
+int Solver(double a, double b, double c, double *x1_pt, double *x2_pt, int *numroots_pt) {
+
     if (a == 0) {
-
-        printf("The equation is linear!");
-
-    } else if (D < 0) {
-
-        printf("The equation does not have real solutions!");
-
-    } else if (D == 0) {
-
-        x_only = -b / a / 2;
-        printf("The only solution is %f!", x_only);
-
+        LinearSolver(b, c, x1_pt, x2_pt, numroots_pt);
     } else {
-
-        x1 = (- b + sqrt(D)) / a / 2;
-        x2 = (- b - sqrt(D)) / a / 2;
-        printf("The solutions are: %f, %f", x1, x2);
-
+        SquareSolver(a, b, c, x1_pt, x2_pt, numroots_pt);
     }
-
-
 
     return 0;
 }
 
 
+//LINEAR SOLVER
+int LinearSolver(double b, double c, double *x1_pt, double *x2_pt, int *numroots_pt) {
+
+    *x1_pt = *x2_pt = - c / b;
+    *numroots_pt = 1;
+
+    return 0;
+}
+
+
+
+//SQUARE SOLVER
+int SquareSolver(double a, double b, double c, double *x1_pt, double *x2_pt, int *numroots_pt) {
+
+    //discriminant
+    double D = b * b - 4 * a * c;
+
+    if (D < 0) {
+        *numroots_pt = 0;
+    } else if (D == 0) {
+        *x1_pt = *x2_pt = - b / a / 2;
+        *numroots_pt = 1;
+    } else {
+        *x1_pt = (- b + sqrt(D)) / a / 2;
+        *x2_pt = (- b - sqrt(D)) / a / 2;
+        *numroots_pt = 2;
+    }
+
+    return 0;
+
+}
+
+
+//ROOTS PRINT
+int PrintRoots(double x1, double x2, int numroots) {
+
+    if (numroots == 0) {
+        printf("No real solutions");
+    } else if (numroots == 1) {
+        printf("One solution: %lf", x1);
+    } else {
+        printf("Two solutions: %lf, %lf", x1, x2);
+    }
+
+    return 0;
+
+}
